@@ -162,6 +162,20 @@ h1{font-size:clamp(2.6rem,11vw,7rem);line-height:.92;padding-bottom:.06em;font-w
 .cert i{display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;margin-bottom:1.25rem;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);font-size:1.15rem}
 .cert h3{font-size:1.25rem;font-weight:700;margin-bottom:.4rem}
 @media(min-width:800px){.certs{grid-template-columns:repeat(3,1fr)}.cert+.cert{border-top:0;border-left:1px solid var(--ln)}}
+.th.fit {
+  padding: 0;
+  background: transparent;
+  height: 212px;
+  overflow: hidden;
+}
+
+.th.fit img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
 
 /* Contact */
 #contact{border-top:1px solid var(--ln)}
