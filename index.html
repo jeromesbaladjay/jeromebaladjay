@@ -162,19 +162,29 @@ h1{font-size:clamp(2.6rem,11vw,7rem);line-height:.92;padding-bottom:.06em;font-w
 .cert i{display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;margin-bottom:1.25rem;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);font-size:1.15rem}
 .cert h3{font-size:1.25rem;font-weight:700;margin-bottom:.4rem}
 @media(min-width:800px){.certs{grid-template-columns:repeat(3,1fr)}.cert+.cert{border-top:0;border-left:1px solid var(--ln)}}
-.th.fit {
-  padding: 0;
-  background: transparent;
-  height: 212px;
-  overflow: hidden;
+/* Make all project thumbnails consistent */
+#projects .card .th {
+    padding: 0 !important;
+    margin: 0;
+    width: 100%;
+    overflow: hidden;
+    background: transparent;
 }
 
-.th.fit img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+#projects .card .th img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* Remove default button styling from project cards */
+#projects button.card {
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
 }
 
 /* Contact */
@@ -343,15 +353,15 @@ footer{border-top:1px solid var(--ln);padding:3rem 0 2rem;background:var(--sf)}
         <div class="cb"><div><small>Game Website</small><h3>Tribo Pilipino</h3></div><span class="go">View Project <i class="fas fa-arrow-right"></i></span></div>
       </a>
       <button type="button" class="card reveal" onclick="openModal('toolModal')">
-        <div class="th fit"><img src="Checker Icon.png" alt="Content Checker icon" loading="lazy"></div>
+        <div class="th"><img src="Checker Icon.png" alt="Content Checker icon" loading="lazy"></div>
         <div class="cb"><div><small>Custom Chrome Tool</small><h3>Content Checker</h3></div><span class="go">View Tool Details <i class="fas fa-arrow-right"></i></span></div>
       </button>
       <button type="button" class="card reveal" onclick="openModal('toolModal2')">
-        <div class="th fit"><img src="Alt Viewer.png" alt="Image Alt Checker icon" loading="lazy"></div>
+        <div class="th"><img src="Alt Viewer.png" alt="Image Alt Checker icon" loading="lazy"></div>
         <div class="cb"><div><small>Custom Chrome Tool</small><h3>Image Alt Checker</h3></div><span class="go">View Tool Details <i class="fas fa-arrow-right"></i></span></div>
       </button>
       <button type="button" class="card reveal" onclick="openModal('toolModal3')">
-        <div class="th fit"><img src="Tribo Pilipino Game.png" alt="Tribo Pilipino Game screenshot" loading="lazy"></div>
+        <div class="th"><img src="Tribo Pilipino Game.png" alt="Tribo Pilipino Game screenshot" loading="lazy"></div>
         <div class="cb"><div><small>Game developed</small><h3>Tribo Pilipino Game</h3></div><span class="go">View Game Details <i class="fas fa-arrow-right"></i></span></div>
       </button>
     </div>
