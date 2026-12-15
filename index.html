@@ -129,9 +129,9 @@ h1{font-size:clamp(2.25rem,5.6vw,4rem);line-height:1.06;font-weight:800;letter-s
 .nv.p{left:.5rem}.nv.n{right:.5rem}
 @media(min-width:1260px){.nv{width:3rem;height:3rem}.nv.p{left:0;translate:-50% -50%}.nv.n{right:0;translate:50% -50%}}
 .car.dragging{cursor:grabbing}.car.dragging .card{pointer-events:none}
-.track{display:flex;gap:var(--gap);width:max-content;will-change:transform;backface-visibility:hidden}
+.track{display:grid;width:100%}
 .set{display:flex;gap:var(--gap)}
-.card{display:flex;flex-direction:column;flex:0 0 clamp(16.5rem,78vw,21rem);text-align:left;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden;transition:transform .4s var(--e),border-color .3s,box-shadow .4s;-webkit-user-select:none;user-select:none}
+.card{display:flex;flex-direction:column;grid-area:1/1;justify-self:start;width:clamp(16.5rem,78vw,21rem);will-change:transform;text-align:left;background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);overflow:hidden;transition:translate .4s var(--e),border-color .3s,box-shadow .4s;-webkit-user-select:none;user-select:none}
 .th{aspect-ratio:16/10;overflow:hidden;background:var(--sf2)}
 .th img{width:100%;height:100%;object-fit:cover;object-position:center top;transition:transform .7s var(--e);-webkit-user-drag:none}
 .cb{display:flex;flex-direction:column;gap:.75rem;padding:1.15rem 1.3rem 1.3rem;flex:1}
@@ -141,7 +141,7 @@ h1{font-size:clamp(2.25rem,5.6vw,4rem);line-height:1.06;font-weight:800;letter-s
 .cb h3{font-size:1.25rem;font-weight:700;line-height:1.25;margin-top:.35rem;width:100%}
 .cb p{font-size:.92rem;line-height:1.6}
 .go{margin-top:auto;display:inline-flex;align-items:center;gap:.5rem;font-weight:600;font-size:.9rem;color:var(--ink);transition:color .25s,gap .3s var(--e)}
-@media(hover:hover){.card:hover{transform:translateY(-5px);border-color:var(--ac);box-shadow:0 22px 44px -26px rgba(0,0,0,.6)}.card:hover .th img{transform:scale(1.04)}.card:hover .go{color:var(--ac);gap:.8rem}}
+@media(hover:hover){.card:hover{translate:0 -5px;border-color:var(--ac);box-shadow:0 22px 44px -26px rgba(0,0,0,.6)}.card:hover .th img{transform:scale(1.04)}.card:hover .go{color:var(--ac);gap:.8rem}}
 .cap-note{margin-top:2.25rem;font-size:.92rem}
 noscript p{padding:1rem 0}
 
@@ -233,7 +233,7 @@ footer{border-top:1px solid var(--ln);padding:3rem 0 2rem;background:var(--sf)}
 .hero-card img{aspect-ratio:1/1;object-fit:cover}
 @media(max-width:899px){.hero-card{max-width:21rem}.ph{max-width:24rem}}
 @media(max-width:640px){.hero-card{max-width:17rem}.ph{max-width:19rem}.ph img{aspect-ratio:1/1;object-position:center top}.eyebrow{letter-spacing:.06em}}
-@media(max-width:380px){.card{flex-basis:calc(100vw - 4rem)}}
+@media(max-width:380px){.card{width:calc(100vw - 4rem)}}
 @media(max-height:520px) and (orientation:landscape){#home{min-height:0}}
 /* States */
 .btn:active{transform:translateY(0) scale(.98)}.ib:active{transform:scale(.94)}
@@ -590,21 +590,21 @@ var spy=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isInt
 document.querySelectorAll('section[data-nav]').forEach(function(s){spy.observe(s)});
 
 /* Projects carousel: endless, continuous auto-slide.
-   It pauses only while the mouse is over the tiles or a drag/swipe is in progress (and during
-   keyboard focus), and resumes by itself right after. Arrow buttons glide one tile. */
+   Every tile is positioned on its own (modulo the loop length), so a tile that leaves on the left
+   re-enters on the right. There is no oversized strip, so nothing can run out of the screen or be
+   dropped by the browser. Pauses only while the mouse is over the tiles or during a drag/swipe. */
 (function(){
 var car=$('#car'),track=$('#track'),btnP=$('#car-prev'),btnN=$('#car-next');
 var reduce=matchMedia('(prefers-reduced-motion: reduce)');
 var SPEED=40,N=PROJECTS.length;
 
-function card(p,clone,eager){
+function card(p){
   var link=!!p.url,c=document.createElement(link?'a':'button');
   c.className='card';
   if(link){c.href=p.url;c.target='_blank';c.rel='noopener noreferrer';c.draggable=false}
   else{c.type='button';c.addEventListener('click',function(){openModal(p.modal)})}
-  if(clone)c.tabIndex=-1;
   var th=document.createElement('div');th.className='th';
-  var im=new Image();im.src=p.image;im.alt=clone?'':(p.alt||p.title);im.width=1600;im.height=1000;
+  var im=new Image();im.src=p.image;im.alt=p.alt||p.title;im.width=1600;im.height=1000;
   im.loading='eager';im.decoding='async';im.draggable=false;th.appendChild(im);
   var cb=document.createElement('div');cb.className='cb';
   var meta=document.createElement('div');meta.className='meta';
@@ -618,18 +618,17 @@ function card(p,clone,eager){
   var ar=document.createElement('i');ar.className='fas fa-arrow-right';ar.setAttribute('aria-hidden','true');go.appendChild(ar);
   cb.appendChild(go);c.appendChild(th);c.appendChild(cb);return c}
 
-/* three identical sets; the view stays in the middle one so the loop never jumps */
-for(var k=0;k<3;k++){var set=document.createElement('div');set.className='set';if(k!==1)set.setAttribute('aria-hidden','true');
-  PROJECTS.forEach(function(p,i){set.appendChild(card(p,k!==1,k===1&&i<4))});track.appendChild(set)}
-
-var sets=track.children,setW=0,stepW=0,x=0,lastW=0,anim=null,drag=null,suppress=false,last=0;
+var cards=PROJECTS.map(function(p){var c=card(p);track.appendChild(c);return c});
+var step=0,total=0,x=0,lastW=0,anim=null,drag=null,suppress=false,last=0;
 var P={hover:false,focus:false};
 
-function measure(){setW=sets[1].offsetLeft-sets[0].offsetLeft;stepW=setW/N}
-function render(){track.style.transform='translate3d('+(-x)+'px,0,0)'}
-function wrap(){if(!setW)return;var s=0;
-  while(x>=2*setW){x-=setW;s-=setW}while(x<setW){x+=setW;s+=setW}
-  if(s&&anim){anim.from+=s;anim.to+=s}}
+function gapPx(){var pr=document.createElement('div');pr.style.cssText='position:absolute;visibility:hidden;width:var(--gap);height:0';
+  car.appendChild(pr);var g=pr.getBoundingClientRect().width;car.removeChild(pr);return g}
+function measure(){step=cards[0].offsetWidth+gapPx();total=step*N}
+/* where tile i sits right now, in [-step, total-step): it slides out left and re-enters right */
+function off(i){var o=((i*step-x)%total+total)%total;return o>=total-step?o-total:o}
+function render(){if(!total)return;for(var i=0;i<N;i++)cards[i].style.transform='translate3d('+off(i).toFixed(2)+'px,0,0)'}
+function norm(){if(total)x=((x%total)+total)%total}
 function easeOut(p){return 1-Math.pow(1-p,3)}
 function animate(to,dur){anim={from:x,to:to,dur:reduce.matches?0:dur,t0:null}}
 
@@ -638,10 +637,10 @@ function tick(t){
   if(anim){
     if(anim.t0===null)anim.t0=t;
     var p=anim.dur>0?Math.min(1,(t-anim.t0)/anim.dur):1;
-    x=anim.from+(anim.to-anim.from)*easeOut(p);wrap();render();
-    if(p>=1)anim=null;
-  }else if(setW&&!drag&&!P.hover&&!P.focus&&!reduce.matches&&!document.hidden){
-    x+=SPEED*dt;wrap();render();
+    x=anim.from+(anim.to-anim.from)*easeOut(p);render();
+    if(p>=1){anim=null;norm()}
+  }else if(total&&!drag&&!P.hover&&!P.focus&&!reduce.matches&&!document.hidden){
+    x+=SPEED*dt;norm();render();
   }
   requestAnimationFrame(tick)}
 
@@ -656,7 +655,7 @@ car.addEventListener('pointermove',function(e){
     d.moved=true;anim=null;d.lx=e.clientX;
     try{car.setPointerCapture(e.pointerId)}catch(_){}
     car.classList.add('dragging')}
-  x+=d.lx-e.clientX;d.lx=e.clientX;wrap();render();
+  x+=d.lx-e.clientX;d.lx=e.clientX;norm();render();
   d.s.push({t:e.timeStamp,c:e.clientX});
   while(d.s.length>2&&e.timeStamp-d.s[0].t>100)d.s.shift()});
 function release(e){
@@ -666,7 +665,7 @@ function release(e){
   if(!d.moved)return;
   suppress=true;setTimeout(function(){suppress=false},0);
   var a=d.s[0],b=d.s[d.s.length-1],dt=b.t-a.t,v=dt>8?(a.c-b.c)/dt:0;
-  var dist=Math.max(-3*stepW,Math.min(3*stepW,v*320));
+  var dist=Math.max(-3*step,Math.min(3*step,v*320));
   if(Math.abs(dist)>8)animate(x+dist,Math.min(900,500+Math.abs(dist)*.5))}
 car.addEventListener('pointerup',release);
 car.addEventListener('pointercancel',release);
@@ -681,21 +680,21 @@ car.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')P.hov
 car.addEventListener('focusin',function(e){
   var c=e.target.closest?e.target.closest('.card'):null;if(!c)return;
   if(e.target.matches(':focus-visible'))P.focus=true;
-  var i=Array.prototype.indexOf.call(sets[1].children,c);if(i<0)return;
-  var left=setW+i*stepW;
-  if(left<x-1||left+c.offsetWidth>x+car.clientWidth+1)animate(left,500)});
+  var i=cards.indexOf(c);if(i<0)return;
+  var o=off(i);
+  if(o<0||o+c.offsetWidth>car.clientWidth)animate(x+o,500)});
 car.addEventListener('focusout',function(e){if(!car.contains(e.relatedTarget))P.focus=false});
 
 /* arrow buttons / keys: glide one tile, auto-slide continues afterwards */
-function nav(d){animate((anim?anim.to:x)+d*stepW,650)}
+function nav(d){animate((anim?anim.to:x)+d*step,650)}
 btnP.addEventListener('click',function(){nav(-1)});btnN.addEventListener('click',function(){nav(1)});
 car.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){e.preventDefault();nav(1)}else if(e.key==='ArrowLeft'){e.preventDefault();nav(-1)}});
 
 /* keep the same position when the width changes */
 function relayout(f){
-  var w=car.clientWidth;if(f!==true&&w===lastW&&setW)return;lastW=w;
-  var f=setW?(x-setW)/stepW:0;anim=null;measure();x=setW+f*stepW;wrap();render()}
-measure();x=setW;lastW=car.clientWidth;render();
+  var w=car.clientWidth;if(f!==true&&w===lastW&&total)return;lastW=w;
+  var n=step?x/step:0;anim=null;measure();x=n*step;norm();render()}
+measure();render();lastW=car.clientWidth;
 if(window.ResizeObserver)new ResizeObserver(function(){relayout()}).observe(car);else addEventListener('resize',function(){relayout()});
 addEventListener('load',function(){relayout(true)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){relayout(true)});
